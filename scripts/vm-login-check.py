@@ -34,6 +34,10 @@ check sh -c 'getenforce | grep -q Enforcing'
 check sh -c 'rpm-ostree status | grep -q homelab-ucore'
 rpm-ostree status
 systemctl --failed --no-pager
+if [ $fail != 0 ]; then
+  sudo -n journalctl -b --no-pager -n 25 -u homelab-brew.service -u brew-setup.service
+  sudo -n journalctl -b --no-pager -g 'avc:.*denied' | tail -n 15
+fi
 [ $fail = 0 ] && echo ALL-CHECKS-PASSED
 """.strip()
 

@@ -14,7 +14,8 @@ StateDirectory=homelab-brew
 Environment=HOMEBREW_NO_ENV_HINTS=1
 Environment=NONINTERACTIVE=1
 WorkingDirectory=~
-ExecStart=/home/linuxbrew/.linuxbrew/bin/brew bundle --file=/usr/share/homelab/Brewfile
+# SELinux stops systemd from running files under /home itself, so go through bash.
+ExecStart=/usr/bin/bash -c "/home/linuxbrew/.linuxbrew/bin/brew bundle --file=/usr/share/homelab/Brewfile"
 ExecStartPost=/usr/bin/touch /var/lib/homelab-brew/done
 Restart=on-failure
 RestartSec=60
