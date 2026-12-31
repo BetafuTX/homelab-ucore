@@ -28,7 +28,7 @@ To try an ISO in a throwaway VM on GitHub first, run **Test ISO** with the numbe
 ## Install it
 
 1. Write the downloaded `ready-...iso` to a USB stick.
-2. Turn Secure Boot off in the firmware settings and boot the stick. It opens a command line.
+2. Turn Secure Boot off in the firmware settings and boot the stick. It opens a command line and shows these steps.
 3. Find the disk with `lsblk`, then install. **This erases that disk.**
 
    ```

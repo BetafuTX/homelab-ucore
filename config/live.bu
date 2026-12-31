@@ -1,9 +1,51 @@
-# Puts the compiled first-boot config inside the live USB environment.
+# Settings for the live USB environment, not for the installed server.
 variant: fcos
 version: 1.6.0
 storage:
   files:
+    # The compiled first-boot config, for coreos-installer.
     - path: /etc/homelab/homelab.ign
       mode: 0600
       contents:
         local: homelab.ign
+    - path: /etc/motd
+      mode: 0644
+      overwrite: true
+      contents:
+        inline: |
+
+          Homelab ucore installer. Nothing is installed yet.
+
+          1. Find your disk:   lsblk
+          2. Install to it. THIS ERASES THE DISK:
+             sudo coreos-installer install /dev/YOUR_DISK --ignition-file /etc/homelab/homelab.ign
+          3. Remove the USB stick or ISO and restart:   sudo reboot
+
+          Then sign in to the installed server as admin, password admin.
+
+# Fedora CoreOS turns off its automatic console sign-in when an ISO carries
+# settings like these, which would leave a login prompt that nobody can pass.
+# These are the same overrides as in its coreos-liveiso-autologin-generator.
+systemd:
+  units:
+    - name: kmsconvt@.service
+      dropins:
+        - name: 10-autologin.conf
+          contents: |
+            [Service]
+            ExecStart=
+            ExecStart=-/sbin/agetty --autologin core -o '-p -f core' --noclear %I $TERM
+    - name: getty@.service
+      dropins:
+        - name: 10-autologin.conf
+          contents: |
+            [Service]
+            ExecStart=
+            ExecStart=-/sbin/agetty --autologin core -o '-p -f core' --noclear %I $TERM
+    - name: serial-getty@.service
+      dropins:
+        - name: 10-autologin.conf
+          contents: |
+            [Service]
+            ExecStart=
+            ExecStart=-/sbin/agetty --autologin core -o '-p -f core' --keep-baud 115200,38400,9600 %I $TERM

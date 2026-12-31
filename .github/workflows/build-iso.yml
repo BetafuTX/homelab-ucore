@@ -1,27 +1,49 @@
 name: Build ISO
 on:
   workflow_dispatch:
+    inputs:
+      reuse_run_id:
+        description: Only refresh the settings in the ISO of this earlier Build ISO run (optional)
+        required: false
+        type: string
 
 permissions:
   contents: read
   packages: read
+  actions: read
 
 jobs:
   iso:
     runs-on: ubuntu-26.04
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Reuse an earlier ISO
+        if: inputs.reuse_run_id != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.reuse_run_id }}
+        run: |
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n installer-iso -D old
+          (cd old && sha256sum -c SHA256SUMS)
+          mkdir output
+          for iso in old/ready-*.iso; do
+            mv "$iso" "output/${iso#old/ready-}"
+          done
       - name: Relax AppArmor for osbuild
+        if: inputs.reuse_run_id == ''
         run: |
           sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
           sudo aa-teardown
           sudo systemctl stop apparmor
       - name: Build ISO
+        if: inputs.reuse_run_id == ''
         env:
           TOKEN: ${{ github.token }}
         run: |
           skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
           scripts/build-iso.sh "ghcr.io/${GITHUB_REPOSITORY,,}:stable"
+      - name: Add the first-boot settings
+        run: |
           scripts/personalize-iso.sh output/*-live-iso.*.iso
           cd output
           sha256sum ready-*.iso | tee SHA256SUMS
