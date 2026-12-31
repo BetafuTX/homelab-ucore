@@ -1,0 +1,33 @@
+name: Test ISO
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: The number after /runs/ in the address of the Build ISO run to test
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  test:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Install QEMU
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq qemu-system-x86 qemu-utils
+          sudo chmod 666 /dev/kvm
+      - name: Download ISO
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RUN_ID: ${{ inputs.run_id }}
+        run: |
+          gh run download "$RUN_ID" -R "$GITHUB_REPOSITORY" -n installer-iso -D iso
+          cd iso && ls -l && sha256sum -c SHA256SUMS
+      - name: Install and check in a VM
+        run: scripts/test-iso.sh iso/ready-*.iso

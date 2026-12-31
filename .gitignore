@@ -3,3 +3,4 @@ output/
 *.ign
 config/homelab.local.bu
 config/.build.*
+vm-test.*

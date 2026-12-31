@@ -23,6 +23,8 @@ Change Fedora packages in `build_files/packages.txt` and Homebrew ones in `syste
 2. Make the package public (GitHub profile > Packages > the package > Package settings). The server pulls updates without signing in. Nothing secret goes into the image.
 3. Run **Build ISO** from the Actions tab and download `installer-iso`. The ISO is several GB, more than a private repository's free artifact storage, so a public repository is simpler. On your own Linux machine, run `scripts/build-iso.sh ghcr.io/OWNER/REPO:stable`, then `scripts/personalize-iso.sh` on the result.
 
+To try an ISO in a throwaway VM on GitHub first, run **Test ISO** with the number from the Build ISO run's address.
+
 ## Install it
 
 1. Write the downloaded `ready-...iso` to a USB stick.
