@@ -1,0 +1,10 @@
+#!/usr/bin/bash
+# Restart only when rpm-ostree has a downloaded update ready to apply.
+set -euo pipefail
+status="$(rpm-ostree status --json)"
+if jq -e 'any(.deployments[]; .staged == true)' <<< "${status}" > /dev/null; then
+    echo "A system update is waiting. Restarting to apply it."
+    systemctl reboot
+else
+    echo "No system update is waiting. Not restarting."
+fi

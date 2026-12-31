@@ -55,5 +55,8 @@ The user is `admin` with password `admin`. The first sign-in, by SSH, Cockpit or
 - SELinux is on. Bind mounts in Compose files usually need `:z` (shared) or `:Z` (one container only), for example `./data:/data:z`.
 - Docker's published ports are reachable from the LAN whatever firewalld says. Use `127.0.0.1:8080:80` for ones that should not be.
 - Edit system files with `sudoedit FILE`; it opens Fresh.
-- Updates download in the background and apply at the next reboot. `sudo rpm-ostree rollback` returns to the previous version.
+- Updates download in the background and apply at the next reboot. The server restarts itself on Sundays at 5 AM US Central, only if an update is waiting. `sudo rpm-ostree rollback` and a reboot return to the previous version.
+- To change the time, run `sudo systemctl edit homelab-update-reboot.timer` and add `[Timer]`, an empty `OnCalendar=` and then your own, such as `OnCalendar=Sat 03:00 America/Chicago`. To stop it, run `sudo systemctl disable --now homelab-update-reboot.timer`.
+- After any restart, containers come back only if they have a restart policy such as `restart: unless-stopped`, and virtual machines only if autostart is on.
+- **Keep daily builds on** makes a small commit when the repository has been quiet for 25 days, because GitHub stops scheduled builds after 60.
 - Updates are not signature-checked; the server trusts what your GHCR package serves over HTTPS.

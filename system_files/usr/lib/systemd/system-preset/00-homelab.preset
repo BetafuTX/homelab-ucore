@@ -4,6 +4,7 @@ enable netbird.service
 enable netbird-join.service
 enable arcane.service
 enable homelab-brew.service
+enable homelab-update-reboot.timer
 enable cockpit.service
 enable podman.socket
 enable homelab-expire-default-password.service

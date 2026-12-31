@@ -17,7 +17,8 @@ dnf -y --enable-repo=netbird --setopt=tsflags=noscripts \
 enabled=(docker.service netbird.service netbird-join.service arcane.service
     cockpit.service podman.socket brew-setup.service brew-update.timer
     brew-upgrade.timer homelab-brew.service
-    homelab-expire-default-password.service sshd.service)
+    homelab-expire-default-password.service sshd.service
+    homelab-update-reboot.timer)
 systemctl preset "${enabled[@]}" tailscaled.service
 
 # Fail the build if a piece this server depends on is missing.

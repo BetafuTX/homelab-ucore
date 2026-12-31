@@ -1,0 +1,9 @@
+[Unit]
+Description=Weekly restart to apply a downloaded system update
+
+[Timer]
+# Change it with: sudo systemctl edit homelab-update-reboot.timer
+OnCalendar=Sun *-*-* 05:00:00 America/Chicago
+
+[Install]
+WantedBy=timers.target

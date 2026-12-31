@@ -2,7 +2,7 @@ name: Build image
 on:
   push:
     branches: [main]
-    paths-ignore: ['**.md', 'config/**', 'scripts/**']
+    paths-ignore: ['**.md', 'config/**', 'scripts/**', '.github/last-keepalive']
   pull_request:
   schedule:
     - cron: '05 10 * * *' # daily, to pick up ucore updates

@@ -85,4 +85,43 @@ if "SIGNED-IN" in ssh("root", "echo SIGNED-IN", ["admin"], 30):
     sys.exit("Root could sign in.")
 out = ssh("admin", CHECKS, [NEW], 560)
 print(out)
-sys.exit(0 if "ALL-CHECKS-PASSED" in out.splitlines() else "Some checks failed.")
+if "ALL-CHECKS-PASSED" not in out.splitlines():
+    sys.exit("Some checks failed.")
+
+
+def boot_id():
+    found = re.search(r"boot=([0-9a-f-]{36})",
+                      ssh("admin", "echo boot=$(cat /proc/sys/kernel/random/boot_id)", [NEW], 30))
+    return found and found.group(1)
+
+
+def restart(command, what):
+    before = boot_id()
+    print(ssh("admin", command, [NEW], 420))
+    end = time.time() + 300
+    while time.time() < end:
+        now = boot_id()
+        if now and now != before:
+            print("PASS", what)
+            return
+        time.sleep(5)
+    sys.exit(f"The server did not restart: {what}")
+
+
+# Update the server the way an installed one gets it, then try the weekly restart.
+restart("sudo rpm-ostree upgrade && sudo systemctl reboot", "update to the published image")
+before = boot_id()
+out = ssh("admin", "systemctl is-active homelab-update-reboot.timer; "
+          "systemctl list-timers --no-pager homelab-update-reboot.timer; "
+          "sudo systemctl start homelab-update-reboot.service; "
+          "sudo journalctl -b --no-pager -u homelab-update-reboot.service", [NEW], 60)
+print(out)
+time.sleep(20)
+if "active" not in out.split() or "Not restarting" not in out or boot_id() != before:
+    sys.exit("The weekly restart is off, or restarted with no update waiting.")
+print("PASS no restart when no update is waiting")
+restart("sudo rpm-ostree kargs --append=homelab.test=1 && "
+        "sudo systemctl start homelab-update-reboot.service", "restart when an update is waiting")
+if "homelab.test=1" not in ssh("admin", "cat /proc/cmdline", [NEW], 30):
+    sys.exit("The waiting update was not applied.")
+print("PASS the waiting update was applied")

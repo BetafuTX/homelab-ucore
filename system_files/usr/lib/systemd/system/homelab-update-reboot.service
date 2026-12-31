@@ -1,0 +1,7 @@
+[Unit]
+Description=Restart if a system update is waiting
+ConditionPathExists=!/run/ostree-live
+
+[Service]
+Type=oneshot
+ExecStart=/usr/libexec/homelab-update-reboot
