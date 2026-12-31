@@ -1,0 +1,5 @@
+# Extra Fedora packages, one per line. ucore-hci already ships Docker (Moby),
+# Compose, Buildx, Podman, ZFS, Samba, NFS, KVM, tmux, WireGuard, and Cockpit's
+# files, machines, networkmanager, podman, selinux, storaged, system and ZFS apps.
+cockpit-ostree
+cockpit-sosreport

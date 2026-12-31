@@ -1,0 +1,12 @@
+# Read before ucore's presets; the first match wins.
+enable docker.service
+enable netbird.service
+enable netbird-join.service
+enable arcane.service
+enable homelab-brew.service
+enable cockpit.service
+enable podman.socket
+enable homelab-expire-default-password.service
+enable sshd.service
+# NetBird is the mesh VPN here, and both use 100.64.0.0/10.
+disable tailscaled.service

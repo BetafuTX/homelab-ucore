@@ -1,0 +1,34 @@
+# From Arcane's compose.basic.yaml, with the SELinux setting Fedora needs.
+name: arcane
+services:
+  arcane:
+    image: getarcaneapp/manager:latest
+    container_name: arcane
+    ports:
+      - '3552:3552'
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - arcane-data:/app/data
+      # Same path inside and out, so relative mounts in your projects resolve.
+      - /srv/docker:/srv/docker
+    env_file:
+      - /etc/homelab/arcane.env
+    environment:
+      - ARCANE_PROJECTS_DIRECTORY=/srv/docker
+      - PUID=1000
+      - PGID=1000
+    # SELinux otherwise blocks a container from the Docker socket.
+    security_opt:
+      - label=disable
+    cgroup: host
+    healthcheck:
+      test: ['CMD', './arcane', 'health', '--timeout', '2s']
+      interval: 10s
+      timeout: 3s
+      retries: 5
+      start_period: 15s
+    restart: unless-stopped
+    stop_grace_period: 15s
+
+volumes:
+  arcane-data:

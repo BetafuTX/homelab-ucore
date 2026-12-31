@@ -1,0 +1,20 @@
+[Unit]
+Description=Arcane Docker manager
+Requires=docker.service
+After=docker.service network-online.target
+Wants=network-online.target
+# Not in the live installer.
+ConditionPathExists=!/run/ostree-live
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStartPre=/usr/libexec/homelab-arcane-setup
+ExecStart=/usr/bin/docker compose -f /usr/share/homelab/arcane/compose.yaml up -d
+ExecStop=/usr/bin/docker compose -f /usr/share/homelab/arcane/compose.yaml stop
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

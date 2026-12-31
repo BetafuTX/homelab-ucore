@@ -1,0 +1,3 @@
+# Installed for the admin user at first boot. Homebrew upgrades them daily.
+brew "bbrew"
+brew "fresh-editor"

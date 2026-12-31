@@ -1,0 +1,10 @@
+#!/usr/bin/bash
+# Creates Arcane's project folder and its encryption key, once.
+set -euo pipefail
+install -d -o 1000 -g 1000 -m 0755 /srv/docker
+install -d -m 0755 /etc/homelab
+if [[ ! -s /etc/homelab/arcane.env ]]; then
+    umask 077
+    key="$(openssl rand -hex 16)"
+    printf 'ARCANE_ENCRYPTION_KEY=%s\n' "${key}" > /etc/homelab/arcane.env
+fi

@@ -1,0 +1,5 @@
+output/
+*.iso
+*.ign
+config/homelab.local.bu
+config/.build.*

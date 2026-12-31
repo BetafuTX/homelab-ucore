@@ -1,0 +1,36 @@
+name: Build ISO
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: read
+
+jobs:
+  iso:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Relax AppArmor for osbuild
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          sudo aa-teardown
+          sudo systemctl stop apparmor
+      - name: Build ISO
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          skopeo login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+          scripts/build-iso.sh "ghcr.io/${GITHUB_REPOSITORY,,}:stable"
+          scripts/personalize-iso.sh output/*-live-iso.*.iso
+          cd output
+          sha256sum ready-*.iso | tee SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: installer-iso
+          path: |
+            output/ready-*.iso
+            output/SHA256SUMS
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 7

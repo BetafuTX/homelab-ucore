@@ -1,0 +1,23 @@
+[Unit]
+Description=Install Bold Brew and Fresh with Homebrew
+After=brew-setup.service network-online.target
+Wants=brew-setup.service network-online.target
+ConditionPathExists=!/run/ostree-live
+ConditionPathExists=!/var/lib/homelab-brew/done
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# UID 1000 is admin, which owns the Homebrew folder.
+User=1000
+StateDirectory=homelab-brew
+Environment=HOMEBREW_NO_ENV_HINTS=1
+Environment=NONINTERACTIVE=1
+WorkingDirectory=~
+ExecStart=/home/linuxbrew/.linuxbrew/bin/brew bundle --file=/usr/share/homelab/Brewfile
+ExecStartPost=/usr/bin/touch /var/lib/homelab-brew/done
+Restart=on-failure
+RestartSec=60
+
+[Install]
+WantedBy=multi-user.target

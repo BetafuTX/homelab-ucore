@@ -1,0 +1,21 @@
+# Joins NetBird once, if the first-boot config supplied a setup key.
+[Unit]
+Description=Join NetBird with the first-boot setup key
+ConditionPathExists=/etc/homelab/netbird-setup-key
+Requires=netbird.service
+After=netbird.service network-online.target
+Wants=network-online.target
+StartLimitIntervalSec=0
+
+[Service]
+Type=oneshot
+# Optional NB_MANAGEMENT_URL=https://... for a self-hosted NetBird server.
+EnvironmentFile=-/etc/homelab/netbird.env
+ExecStart=/usr/bin/netbird up --setup-key-file /etc/homelab/netbird-setup-key
+ExecStartPost=/usr/bin/rm -f /etc/homelab/netbird-setup-key
+TimeoutStartSec=120
+Restart=on-failure
+RestartSec=30
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,35 @@
+# First-boot settings that go into the installer ISO. This file is public.
+# For your own keys, copy it to config/homelab.local.bu, which git ignores.
+variant: fcos
+version: 1.6.0
+passwd:
+  users:
+    - name: admin
+      uid: 1000
+      groups: [wheel, sudo, adm, systemd-journal, docker]
+      # The password is "admin". The first sign-in has to change it.
+      # For another one, make a hash with: openssl passwd -6
+      password_hash: $6$homelabdefault$JN8ZOusB.IKBppR8vA4CP2wZqQ1jkVocmfuE19JuinmCw7unWsoK00eD4rcW/wiL0tOhHv4OS5FYZbmHxHOI0.
+      # ssh_authorized_keys:
+      #   - ssh-ed25519 AAAA... you@laptop
+    # Fedora CoreOS's usual user, replaced by admin.
+    - name: core
+      should_exist: false
+storage:
+  files:
+    - path: /etc/hostname
+      overwrite: true
+      mode: 0644
+      contents:
+        inline: homelab
+    # Only in homelab.local.bu: join NetBird at first boot. Use a one-off setup
+    # key. It is stored in your ISO and deleted from the server after joining.
+    # - path: /etc/homelab/netbird-setup-key
+    #   mode: 0600
+    #   contents:
+    #     inline: YOUR_NETBIRD_SETUP_KEY
+    # Only if you run your own NetBird server.
+    # - path: /etc/homelab/netbird.env
+    #   mode: 0600
+    #   contents:
+    #     inline: NB_MANAGEMENT_URL=https://netbird.example.com

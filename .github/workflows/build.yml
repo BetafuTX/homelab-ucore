@@ -1,0 +1,40 @@
+name: Build image
+on:
+  push:
+    branches: [main]
+    paths-ignore: ['**.md', 'config/**', 'scripts/**']
+  pull_request:
+  schedule:
+    - cron: '05 10 * * *' # daily, to pick up ucore updates
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  packages: write
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-26.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - name: Build
+        run: |
+          repo="${GITHUB_REPOSITORY,,}"
+          echo "IMAGE=ghcr.io/${repo}" >> "$GITHUB_ENV"
+          podman build --pull=newer --tag "ghcr.io/${repo}:stable" \
+            --label "org.opencontainers.image.source=https://github.com/${GITHUB_REPOSITORY}" \
+            --label "org.opencontainers.image.revision=${GITHUB_SHA}" .
+      - name: Push
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          podman login ghcr.io -u "$GITHUB_ACTOR" --password-stdin <<< "$TOKEN"
+          dated="${IMAGE}:stable-$(date -u +%Y%m%d)"
+          podman tag "${IMAGE}:stable" "$dated"
+          podman push "$dated"
+          podman push "${IMAGE}:stable"

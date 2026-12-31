@@ -1,0 +1,9 @@
+# Puts the compiled first-boot config inside the live USB environment.
+variant: fcos
+version: 1.6.0
+storage:
+  files:
+    - path: /etc/homelab/homelab.ign
+      mode: 0600
+      contents:
+        local: homelab.ign
